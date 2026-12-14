@@ -66,7 +66,8 @@ fn run() -> Result<(), String> {
             .and_then(|contract| contract.contract_file.clone())
     });
     let context_footprint = source_reader::inspect_footprint(&root, active_file.as_deref());
-    let guidance_fingerprints = source_reader::inspect_guidance_fingerprints(&root, &context_footprint);
+    let guidance_fingerprints =
+        source_reader::inspect_guidance_fingerprints(&root, &context_footprint);
     let source_inspection = source_reader::inspect(
         &root,
         active_file.into_iter().chain(

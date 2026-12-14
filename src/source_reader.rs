@@ -527,15 +527,15 @@ pub fn inspect_guidance_fingerprints(
         source_comparison: "NOT_ASSESSED",
     };
     let mut reader = Reader::new(root);
-    for row in footprint.documents.iter().filter(|row| {
-        matches!(row.role, "CORE_FULL" | "CORE_COMPACT" | "HELPER_CANDIDATE")
-    }) {
+    for row in footprint
+        .documents
+        .iter()
+        .filter(|row| matches!(row.role, "CORE_FULL" | "CORE_COMPACT" | "HELPER_CANDIDATE"))
+    {
         let observed = match &mut reader {
-            Ok(reader) => reader.read_bytes(
-                &row.path,
-                FINGERPRINT_FILE_LIMIT,
-                FINGERPRINT_TOTAL_LIMIT,
-            ),
+            Ok(reader) => {
+                reader.read_bytes(&row.path, FINGERPRINT_FILE_LIMIT, FINGERPRINT_TOTAL_LIMIT)
+            }
             Err(_) => Err(ReadFailure::Unreadable),
         };
         let (state, bytes, sha256) = match observed {
@@ -676,15 +676,20 @@ mod tests {
             .unwrap();
             let footprint = inspect_footprint(root, None);
             let report = inspect_guidance_fingerprints(root, &footprint);
-            let row = report.documents.iter().find(|row| row.path == "ADP.md").unwrap();
+            let row = report
+                .documents
+                .iter()
+                .find(|row| row.path == "ADP.md")
+                .unwrap();
             assert_eq!(row.state, "HASHED");
             assert_eq!(row.bytes, Some(original.len()));
-            assert_eq!(
-                row.sha256,
-                Some(format!("{:x}", Sha256::digest(&original)))
-            );
+            assert_eq!(row.sha256, Some(format!("{:x}", Sha256::digest(&original))));
             assert_eq!(report.source_comparison, "NOT_ASSESSED");
-            let oversized = report.documents.iter().find(|row| row.path == "ADP.min.md").unwrap();
+            let oversized = report
+                .documents
+                .iter()
+                .find(|row| row.path == "ADP.min.md")
+                .unwrap();
             assert_eq!(oversized.state, "TOO_LARGE");
             assert!(oversized.sha256.is_none());
             original[0] = b'\n';
@@ -692,7 +697,12 @@ mod tests {
             let changed = inspect_guidance_fingerprints(root, &footprint);
             assert_ne!(
                 row.sha256,
-                changed.documents.iter().find(|row| row.path == "ADP.md").unwrap().sha256
+                changed
+                    .documents
+                    .iter()
+                    .find(|row| row.path == "ADP.md")
+                    .unwrap()
+                    .sha256
             );
             assert_eq!(fs::read(path).unwrap(), original);
         });
@@ -706,7 +716,11 @@ mod tests {
             fs::write(root.join("other.md"), b"outside candidate").unwrap();
             symlink(root.join("other.md"), root.join("ADP.md")).unwrap();
             let report = inspect_guidance_fingerprints(root, &inspect_footprint(root, None));
-            let row = report.documents.iter().find(|row| row.path == "ADP.md").unwrap();
+            let row = report
+                .documents
+                .iter()
+                .find(|row| row.path == "ADP.md")
+                .unwrap();
             assert_eq!(row.state, "UNSAFE");
             assert!(row.sha256.is_none());
         });
