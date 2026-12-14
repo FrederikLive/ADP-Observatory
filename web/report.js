@@ -35,7 +35,7 @@
         await navigator.clipboard.writeText(request);
         status.textContent = "Copied request. Paste it into your coding agent; nothing has been executed.";
       } catch {
-        // file:// and restricted browsers may refuse clipboard access.
+        // Locally opened reports and restricted browsers may refuse clipboard access.
         const selection = window.getSelection();
         if (selection) {
           const range = document.createRange();
