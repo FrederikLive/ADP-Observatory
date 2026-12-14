@@ -21,3 +21,6 @@ Implemented on feat/static-context-footprint; exact CI evidence to be recorded a
 
 ## Follow-up
 Version-aware Helper metadata/AGENTS route reconciliation, explicit provenance comparison, semantic snapshot drift indicators, real-project calibration and runtime context telemetry remain separate work. Do not equate file presence with installation, size with diary or stale gate with failure. No automatic cleanup.
+
+## Helper Actions follow-up
+ADP's expanded natural-language catalogue is the source of request semantics: https://github.com/FrederikLive/ADP/pull/13. Add a dedicated Helpers panel derived from the existing footprint candidate rows, with directory state and omissions; unknown registration, metadata, compatibility and update availability stay NOT_ASSESSED. The 15 lifecycle examples plus context footprint request are static selectable text and optional clipboard copy only. No dashboard execution, project writes, catalogue fetch or external resources. Clipboard failure falls back to manual selection. CI covers rendered prompts and states; real browser clipboard/keyboard and actual agent lifecycle pilots remain pending. A full metadata and AGENTS registration audit adapter is still separately scoped.

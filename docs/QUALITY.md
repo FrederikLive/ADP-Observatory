@@ -108,3 +108,5 @@ acceptance with an updated installed executable/skill, and stable signed
 release distribution. See [WINDOWS-PILOT.md](WINDOWS-PILOT.md).
 
 Static footprint fixtures cover oversized STATUS metadata without content reads, missing/invalid paths, bounded Helper candidates, symlink refusal and JSON/offline output. Do not infer loaded tokens or conformance from sizes. Older reports without the optional field must render without fabricated values.
+
+Helpers panel regression: static request strings, absent catalogue/registration claims, escaped candidate metadata, offline CSP and manual copy fallback. Browser clipboard availability varies, especially file://; verify keyboard/manual copy and no target mutation independently.

@@ -147,3 +147,5 @@ This early M3/M4 work is tracked by verified WORK-DASHBOARD-001 and in-progress 
 
 ## Context diagnostics follow-up
 [WORK-CONTEXT-001](work/WORK-CONTEXT-001.md): 0.6.0 candidate static footprint and bounded Helper filenames; review exact CI before marking verified. Future Helper metadata/registration and compatibility, source provenance and stale snapshot diagnostics are separately scoped. Actual prompt/token usage and semantic diary detection require independent evidence; no mandatory project records.
+
+Helper Actions dashboard follow-up: dedicated candidate inventory and copyable prompts implemented on the context branch. Full metadata/registration and compatibility diagnostics, official catalogue comparison and user/browser pilots remain separately scoped.

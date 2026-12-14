@@ -1,7 +1,7 @@
 # Project Status
 
 ## Current review branch (2026-12-14)
-Static context footprint candidate 0.6.0 on `feat/static-context-footprint`: [WORK-CONTEXT-001](work/WORK-CONTEXT-001.md), implemented pending exact-SHA validation. Static sizes and candidate Helper filenames only, no token/compliance or registration assessment. Existing main 0.5.1 and active M1/distribution gates unchanged; no release. Historical evidence below remains scoped to its recorded revisions.
+Static context footprint candidate 0.6.0 on `feat/static-context-footprint`: [WORK-CONTEXT-001](work/WORK-CONTEXT-001.md), implemented pending exact-SHA validation. Static sizes and candidate Helper filenames plus dedicated Helpers panel and copy-only ADP Actions. No token/compliance or registration assessment. Browser clipboard and actual agent lifecycle pilot remain pending. Existing main 0.5.1 and active M1/distribution gates unchanged; no release. Historical evidence below remains scoped to its recorded revisions.
 
 ## Current milestone / phase
 M1 scanner calibration: WORK-SCANNER-001 (in_progress). Parallel M4 trusted distribution: WORK-DISTRIBUTION-001 (in_progress, official release blocked by owner-controlled GitHub governance). Offline viewer WORK-DASHBOARD-001 and on-demand Agent Skill WORK-AGENT-LAUNCH-001 are verified implementation slices. Superseded WORK-UI-001 remains deferred for history.

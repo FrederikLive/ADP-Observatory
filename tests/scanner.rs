@@ -76,6 +76,13 @@ fn cli_and_html_share_recorded_metric_provenance_without_claiming_verification()
     assert!(page.contains("Dependency visibility"));
     assert!(page.contains("Static context footprint"));
     assert!(page.contains("Actual prompt / token usage"));
+    assert!(page.contains("ADP Helpers"));
+    assert!(page.contains("Audit installed Helpers"));
+    assert!(page.contains("Uninstall ICP"));
+    assert!(page.contains("Copy request: Show installed Helpers"));
+    assert!(page.contains("Official catalogue / updates"));
+    assert!(page.contains("Automatic copy unavailable"));
+    assert!(!page.contains("<!--__HELPER_CANDIDATES__-->"));
     assert!(page.contains("No compatible saved snapshots"));
     assert!(page.contains("NOT_ASSESSED"));
     assert!(page.contains("connect-src 'none'"));

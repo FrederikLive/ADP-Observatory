@@ -661,6 +661,40 @@ fn show_scope(report: &Value) -> String {
     output
 }
 
+fn show_helper_candidates(report: &Value) -> String {
+    let Some(footprint) = report.get("context_footprint") else {
+        return keyval("Helper candidate inventory", "NOT_ASSESSED");
+    };
+    let mut output = keyval(
+        "Directory observation",
+        at(footprint, "/helper_directory_state", "UNKNOWN"),
+    );
+    output.push_str(&keyval(
+        "Omitted / unrecognized entries (lower bound)",
+        &count(&footprint["omitted_or_unrecognized_helper_entries"]),
+    ));
+    let mut candidates = 0;
+    if let Some(rows) = footprint["documents"].as_array() {
+        for row in rows
+            .iter()
+            .filter(|row| row["role"] == "HELPER_CANDIDATE")
+        {
+            candidates += 1;
+            let path = at(row, "/path", "Unknown path");
+            let state = at(row, "/state", "UNKNOWN");
+            let observed = match row["observed_size_bytes"].as_u64() {
+                Some(bytes) => format!("{state} · {bytes} bytes"),
+                None => format!("{state} · size unknown"),
+            };
+            output.push_str(&keyval(path, &observed));
+        }
+    }
+    output.push_str(&keyval("Candidate rows observed", &candidates.to_string()));
+    output.push_str(&keyval("Registration / metadata / compatibility", "NOT_ASSESSED"));
+    output.push_str(&keyval("Official catalogue / updates", "NOT_ASSESSED"));
+    output
+}
+
 fn show_context_footprint(report: &Value) -> String {
     let Some(footprint) = report.get("context_footprint") else {
         return keyval("Static context footprint", "NOT_ASSESSED");
@@ -743,6 +777,7 @@ pub fn render(report: &Value) -> String {
         .replace("<!--__COMPATIBILITY__-->", &show_compatibility(report))
         .replace("<!--__RECORDS__-->", &show_records(report))
         .replace("<!--__SCAN_SCOPE__-->", &show_scope(report))
+        .replace("<!--__HELPER_CANDIDATES__-->", &show_helper_candidates(report))
         .replace(
             "<!--__CONTEXT_FOOTPRINT__-->",
             &show_context_footprint(report),

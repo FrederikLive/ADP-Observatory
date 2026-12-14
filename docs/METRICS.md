@@ -97,3 +97,5 @@ When `WORK.json` remains `INVALID` **solely** because the scanner found duplicat
 - JSON and text/HTML present observed size and state; actual prompt usage and conformance NOT_ASSESSED. No network, runtime instrumentation, mandatory records or mutation. Use for human review, never automatic deletion.
 
 Implementation/acceptance: [context footprint contract](work/WORK-CONTEXT-001.md).
+
+The Helpers dashboard presents candidate rows from static-context-footprint-v1 plus fixed copyable ADP Actions. No new metric, automatic catalogue fetch or implied installation status. Registration, provenance, compatibility and actual prompt usage remain unassessed.
