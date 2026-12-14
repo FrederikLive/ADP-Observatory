@@ -1,5 +1,8 @@
 # Continuity
 
+## Current review checkpoint (2026-12-14)
+On `feat/static-context-footprint`, [WORK-CONTEXT-001](work/WORK-CONTEXT-001.md) implements metadata-only context sizes and bounded Helper candidate discovery. Next exact action: inspect current branch diff and CI (format, Clippy, test, build and cross-platform), fix observed regressions, report actual evidence. No target project mutation or release; active scanner and distribution contracts remain open. Prior checkpoints below are historical, not current branch verification.
+
 ## Active objective
 Keep Observatory usable with real ADP projects, including optional ADP Actions and update guidance, without adding agent tokens, new required records, project writes or false conformance claims.
 

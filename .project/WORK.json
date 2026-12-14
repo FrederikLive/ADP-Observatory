@@ -109,6 +109,22 @@
         "mutation": "mutating",
         "branch": "main"
       }
+    },
+    {
+      "id": "WORK-CONTEXT-001",
+      "title": "Static context footprint and Helper filename candidates",
+      "workstream": "human-visualization",
+      "status": "implemented",
+      "depends_on": [
+        "WORK-BOOTSTRAP-001",
+        "WORK-DASHBOARD-001"
+      ],
+      "contract_file": "docs/work/WORK-CONTEXT-001.md",
+      "execution": {
+        "mode": "direct",
+        "mutation": "mutating",
+        "branch": "feat/static-context-footprint"
+      }
     }
   ]
 }

@@ -176,7 +176,7 @@ fn print_text(report: &Report) {
             .observed_size_bytes
             .map(|n| format!("{n} bytes"))
             .unwrap_or_else(|| "size unknown".into());
-        println!("  - {}: {} ({})", row.path, size, row.state);
+        println!("  - {:?}: {} ({})", row.path, size, row.state);
     }
     println!(
         "Helper candidate directory: {} (registration and compatibility NOT_ASSESSED)",

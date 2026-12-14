@@ -95,3 +95,5 @@ When `WORK.json` remains `INVALID` **solely** because the scanner found duplicat
 - Size-limit flag: true only if known metadata length exceeds the existing 128 KiB source-reader bound. This is a scan capability limit, not a normative size target or proof the document is a diary. Metadata and actual bounded reads can differ due to concurrent changes.
 - Helper candidates: portable filenames only; directory scan bounded at 64 entries, with PARTIAL and an omitted/unrecognized lower bound, no exact total asserted when incomplete. No metadata parsing, route reconciliation, compatibility or source provenance assessment yet.
 - JSON and text/HTML present observed size and state; actual prompt usage and conformance NOT_ASSESSED. No network, runtime instrumentation, mandatory records or mutation. Use for human review, never automatic deletion.
+
+Implementation/acceptance: [context footprint contract](work/WORK-CONTEXT-001.md).

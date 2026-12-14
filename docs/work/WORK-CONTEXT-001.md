@@ -1,0 +1,23 @@
+# WORK-CONTEXT-001 — static context footprint
+
+## Outcome and scope
+First bounded, metadata-only diagnostic slice following the owner-approved ADP 2.9 bootstrap pilot. Reference: ADP implementation PR https://github.com/FrederikLive/ADP/pull/13 and research https://github.com/FrederikLive/ADP-Observatory/pull/13. Baseline e3702c4430f410e237365fa41234cac47ea9d9a0. Development candidate 0.6.0.
+
+## Acceptance
+- Observe fixed local context paths, active contract and at most 64 candidate Helper filenames, safe capability-relative no-follow metadata, no file body reads for this diagnostic.
+- Oversized files report observed length without expanding the source reader limits. Missing/unsafe/unreadable states have null size; incomplete candidate enumeration explicit.
+- JSON, text and escaped offline HTML agree; no totals combining alternative Core versions; optional new field permits older reports to render. Actual prompt usage, conformance, registration, Helper compatibility and provenance NOT_ASSESSED.
+- No project modifications, scripts, network, telemetry or required new metadata. Existing source-reader priority unchanged.
+- Verify format, Clippy, tests, build and cross-platform fixture CI before acceptance.
+
+## Atomic plan
+1. Add metadata-only observation and bounded Helper candidate discovery using existing capability-safe Reader.
+2. Add versioned report field, schema, CLI and offline presentation.
+3. Add oversized, missing, invalid-path, symlink, entry-limit and output fixtures; reconcile documentation and version.
+4. Review exact diff and CI; preserve existing M1/distribution gates.
+
+## Current state
+Implemented on feat/static-context-footprint; exact CI evidence to be recorded after validation. No real-project scan or independent runtime/token benchmark performed. No official release authorization.
+
+## Follow-up
+Version-aware Helper metadata/AGENTS route reconciliation, explicit provenance comparison, semantic snapshot drift indicators, real-project calibration and runtime context telemetry remain separate work. Do not equate file presence with installation, size with diary or stale gate with failure. No automatic cleanup.
