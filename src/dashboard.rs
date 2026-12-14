@@ -661,6 +661,44 @@ fn show_scope(report: &Value) -> String {
     output
 }
 
+fn show_context_footprint(report: &Value) -> String {
+    let Some(footprint) = report.get("context_footprint") else {
+        return keyval("Static context footprint", "NOT_ASSESSED");
+    };
+    let mut output = keyval(
+        "Helper candidate directory",
+        at(footprint, "/helper_directory_state", "UNKNOWN"),
+    );
+    output.push_str(&keyval(
+        "Unrecognized / omitted Helper entries (lower bound)",
+        &count(&footprint["omitted_or_unrecognized_helper_entries"]),
+    ));
+    if let Some(rows) = footprint["documents"].as_array() {
+        for row in rows {
+            let path = at(row, "/path", "Unknown path");
+            let state = at(row, "/state", "UNKNOWN");
+            let value = match row["observed_size_bytes"].as_u64() {
+                Some(bytes) => {
+                    let suffix = if row["exceeds_source_read_limit"] == true {
+                        "; exceeds bounded Markdown read limit"
+                    } else {
+                        ""
+                    };
+                    format!("{bytes} bytes ({state}{suffix})")
+                }
+                None => format!("Size unknown ({state})"),
+            };
+            output.push_str(&keyval(path, &value));
+        }
+    }
+    output.push_str(&keyval("Actual prompt / token usage", "NOT_ASSESSED"));
+    output.push_str(&keyval(
+        "Helper registration, compatibility and compliance",
+        "NOT_ASSESSED",
+    ));
+    output
+}
+
 /// A completely self-contained HTML report. Untrusted project data is escaped
 /// as text; no project value is ever interpolated into CSS or executable JS.
 pub fn render(report: &Value) -> String {
@@ -705,6 +743,7 @@ pub fn render(report: &Value) -> String {
         .replace("<!--__COMPATIBILITY__-->", &show_compatibility(report))
         .replace("<!--__RECORDS__-->", &show_records(report))
         .replace("<!--__SCAN_SCOPE__-->", &show_scope(report))
+        .replace("<!--__CONTEXT_FOOTPRINT__-->", &show_context_footprint(report))
 }
 
 #[cfg(test)]

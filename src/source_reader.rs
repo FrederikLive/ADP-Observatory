@@ -313,6 +313,176 @@ fn line_at(text: &str, byte_index: usize) -> usize {
         + 1
 }
 
+/// Metadata-only footprint; never estimates tokens or determines conformance.
+#[derive(Serialize)]
+pub struct ContextFootprint {
+    pub rule_version: &'static str,
+    pub documents: Vec<FootprintEntry>,
+    pub helper_directory_state: &'static str,
+    pub helper_entry_limit: usize,
+    pub omitted_or_unrecognized_helper_entries: usize,
+    pub actual_prompt_usage: &'static str,
+    pub conformance: &'static str,
+}
+
+#[derive(Serialize)]
+pub struct FootprintEntry {
+    pub path: String,
+    pub role: &'static str,
+    pub state: &'static str,
+    pub observed_size_bytes: Option<u64>,
+    pub exceeds_source_read_limit: Option<bool>,
+}
+
+const MAX_HELPER_ENTRIES: usize = 64;
+
+impl Reader {
+    /// Observe metadata only via held directory capabilities; no file body read.
+    fn observed_size(&self, path: &str) -> Result<u64, ReadFailure> {
+        let parts = validate_path(path)?;
+        if !path.to_ascii_lowercase().ends_with(".md") {
+            return Err(ReadFailure::Unsupported);
+        }
+        let mut parent = self.root.try_clone().map_err(|_| ReadFailure::Unreadable)?;
+        for part in &parts[..parts.len() - 1] {
+            let entry = parent.symlink_metadata(part).map_err(map_io)?;
+            if entry.file_type().is_symlink() {
+                return Err(ReadFailure::Unsafe);
+            }
+            if !entry.is_dir() {
+                return Err(ReadFailure::NotFile);
+            }
+            parent = parent.open_dir_nofollow(part).map_err(map_open)?;
+        }
+        let entry = parent
+            .symlink_metadata(parts[parts.len() - 1])
+            .map_err(map_io)?;
+        if entry.file_type().is_symlink() {
+            return Err(ReadFailure::Unsafe);
+        }
+        if !entry.is_file() {
+            return Err(ReadFailure::NotFile);
+        }
+        Ok(entry.len())
+    }
+
+    fn helper_candidates(&self) -> Result<(Vec<String>, usize), ReadFailure> {
+        let meta = self.root.symlink_metadata(".helpers").map_err(map_io)?;
+        if meta.file_type().is_symlink() {
+            return Err(ReadFailure::Unsafe);
+        }
+        if !meta.is_dir() {
+            return Err(ReadFailure::NotFile);
+        }
+        let folder = self.root.open_dir_nofollow(".helpers").map_err(map_open)?;
+        let mut paths = Vec::new();
+        let mut omitted = 0;
+        for (index, entry) in folder
+            .entries()
+            .map_err(map_io)?
+            .take(MAX_HELPER_ENTRIES + 1)
+            .enumerate()
+        {
+            if index == MAX_HELPER_ENTRIES {
+                omitted += 1; // Lower bound, not an exact unseen count.
+                break;
+            }
+            let Ok(entry) = entry else {
+                omitted += 1;
+                continue;
+            };
+            let name = entry.file_name();
+            let Some(name) = name.to_str() else {
+                omitted += 1;
+                continue;
+            };
+            let Some(id) = name.strip_suffix(".md") else {
+                omitted += 1;
+                continue;
+            };
+            if id.is_empty()
+                || id.split('-').any(|part| {
+                    part.is_empty()
+                        || !part
+                            .bytes()
+                            .all(|b| b.is_ascii_lowercase() || b.is_ascii_digit())
+                })
+            {
+                omitted += 1;
+                continue;
+            }
+            paths.push(format!(".helpers/{name}"));
+        }
+        paths.sort();
+        Ok((paths, omitted))
+    }
+}
+
+/// A bounded set of possible context inputs. Missing optional files are normal.
+/// No content, actual prompt load, registration, provenance or compatibility
+/// is assessed here; helper filenames are candidates, not verified installations.
+pub fn inspect_footprint(root: &Path, active_contract: Option<&str>) -> ContextFootprint {
+    let reader = Reader::new(root);
+    let mut result = ContextFootprint {
+        rule_version: "static-context-footprint-v1",
+        documents: Vec::new(),
+        helper_directory_state: "UNREADABLE",
+        helper_entry_limit: MAX_HELPER_ENTRIES,
+        omitted_or_unrecognized_helper_entries: 0,
+        actual_prompt_usage: "NOT_ASSESSED",
+        conformance: "NOT_ASSESSED",
+    };
+    let mut paths = vec![
+        ("AGENTS.md".to_owned(), "ROUTER"),
+        ("ADP.md".to_owned(), "CORE_FULL"),
+        ("ADP.min.md".to_owned(), "CORE_COMPACT"),
+        (".adp/protocol/ADP.md".to_owned(), "CORE_FULL"),
+        (".adp/protocol/ADP.min.md".to_owned(), "CORE_COMPACT"),
+        ("docs/STATUS.md".to_owned(), "STATUS"),
+        ("docs/CONTINUITY.md".to_owned(), "CONTINUITY"),
+        ("docs/PRODUCT.md".to_owned(), "CANONICAL"),
+        ("docs/ARCHITECTURE.md".to_owned(), "CANONICAL"),
+        ("docs/QUALITY.md".to_owned(), "CANONICAL"),
+    ];
+    if let Some(path) = active_contract {
+        paths.push((path.to_owned(), "ACTIVE_CONTRACT"));
+    }
+    if let Ok(ref reader) = reader {
+        match reader.helper_candidates() {
+            Ok((helpers, omitted)) => {
+                result.helper_directory_state = if omitted == 0 {
+                    "COMPLETE"
+                } else {
+                    "PARTIAL"
+                };
+                result.omitted_or_unrecognized_helper_entries = omitted;
+                paths.extend(helpers.into_iter().map(|path| (path, "HELPER_CANDIDATE")));
+            }
+            Err(failure) => {
+                result.helper_directory_state = failure.state();
+            }
+        }
+    }
+    for (path, role) in paths {
+        let observed = match &reader {
+            Ok(reader) => reader.observed_size(&path),
+            Err(_) => Err(ReadFailure::Unreadable),
+        };
+        let (state, size) = match observed {
+            Ok(size) => ("PRESENT", Some(size)),
+            Err(failure) => (failure.state(), None),
+        };
+        result.documents.push(FootprintEntry {
+            path,
+            role,
+            state,
+            observed_size_bytes: size,
+            exceeds_source_read_limit: size.map(|n| n > MAX_DOCUMENT_BYTES as u64),
+        });
+    }
+    result
+}
+
 /// Read only named, in-root documents (bounded by count and aggregate bytes).
 /// Do not serialize document contents: opt-in source export is a later feature.
 pub fn inspect(root: &Path, contract_paths: impl Iterator<Item = String>) -> SourceInspection {
@@ -414,6 +584,91 @@ mod tests {
         fs::create_dir_all(root.join("docs/work")).unwrap();
         test(&root);
         fs::remove_dir_all(root).unwrap();
+    }
+
+    #[test]
+    fn context_footprint_observes_oversized_status_without_reading_or_estimating_tokens() {
+        with_project(|root| {
+            let status = root.join("docs/STATUS.md");
+            fs::write(&status, vec![b'x'; 306_000]).unwrap();
+            fs::write(root.join("AGENTS.md"), b"router").unwrap();
+            fs::create_dir(root.join(".helpers")).unwrap();
+            fs::write(root.join(".helpers/director-worker-loop.md"), b"candidate").unwrap();
+            let report = inspect_footprint(root, None);
+            let row = report
+                .documents
+                .iter()
+                .find(|row| row.role == "STATUS")
+                .unwrap();
+            assert_eq!(row.observed_size_bytes, Some(306_000));
+            assert_eq!(row.exceeds_source_read_limit, Some(true));
+            assert_eq!(report.helper_directory_state, "COMPLETE");
+            assert!(report.documents.iter().any(|row| {
+                row.role == "HELPER_CANDIDATE" && row.observed_size_bytes == Some(9)
+            }));
+            assert_eq!(report.actual_prompt_usage, "NOT_ASSESSED");
+            assert_eq!(report.conformance, "NOT_ASSESSED");
+            assert_eq!(fs::metadata(status).unwrap().len(), 306_000);
+        });
+    }
+
+    #[test]
+    fn context_footprint_missing_and_invalid_are_not_zero() {
+        with_project(|root| {
+            let report = inspect_footprint(root, Some("../outside.md"));
+            assert_eq!(report.helper_directory_state, "MISSING");
+            assert!(report.documents.iter().any(|row| {
+                row.role == "ACTIVE_CONTRACT"
+                    && row.state == "INVALID_PATH"
+                    && row.observed_size_bytes.is_none()
+            }));
+            assert!(report.documents.iter().any(|row| {
+                row.role == "STATUS"
+                    && row.state == "MISSING"
+                    && row.exceeds_source_read_limit.is_none()
+            }));
+        });
+    }
+
+    #[test]
+    fn context_footprint_helper_listing_is_bounded() {
+        with_project(|root| {
+            fs::create_dir(root.join(".helpers")).unwrap();
+            for index in 0..70 {
+                fs::write(root.join(format!(".helpers/helper-{index}.md")), b"x").unwrap();
+            }
+            let report = inspect_footprint(root, None);
+            assert_eq!(report.helper_directory_state, "PARTIAL");
+            assert_eq!(
+                report
+                    .documents
+                    .iter()
+                    .filter(|row| row.role == "HELPER_CANDIDATE")
+                    .count(),
+                64
+            );
+            assert!(report.omitted_or_unrecognized_helper_entries > 0);
+        });
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn context_footprint_refuses_symlinked_helpers_and_status() {
+        with_project(|root| {
+            use std::os::unix::fs::symlink;
+            fs::write(root.join("outside.md"), b"outside").unwrap();
+            symlink(root.join("outside.md"), root.join("docs/STATUS.md")).unwrap();
+            symlink(root.join("docs"), root.join(".helpers")).unwrap();
+            let report = inspect_footprint(root, None);
+            assert_eq!(report.helper_directory_state, "UNSAFE");
+            let row = report
+                .documents
+                .iter()
+                .find(|row| row.role == "STATUS")
+                .unwrap();
+            assert_eq!(row.state, "UNSAFE");
+            assert_eq!(row.observed_size_bytes, None);
+        });
     }
 
     #[test]

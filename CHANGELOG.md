@@ -4,6 +4,10 @@ All notable changes to ADP-Observatory will be documented here.
 
 ## [Unreleased]
 
+### 0.6.0 candidate — static context footprint
+- Add metadata-only fixed context document sizes and bounded project-local Helper filename candidates to JSON, text and offline dashboard. Oversized files remain measurable without reading their content; unknown sizes stay null. No token, usage, compatibility or conformance claims.
+- Advance development schema/Cargo/VERSION to 0.6.0; older reports without the optional context_footprint field remain renderable. No released binary, tag or new required project metadata.
+
 ### CI-tested 0.5.0 Markdown inspection (stacked review branch)
 - Added a capability-relative, no-follow, bounded local Markdown reader for explicitly referenced work documents plus independent STATUS/CONTINUITY records. The reader parses headings in memory but exports **metadata only** (states, sizes, SHA-256, heading and line counts).
 - Added resource limits, unsafe/invalid path and malformed-content tests, and Windows/macOS CI test jobs. Dashboard coverage now states Markdown read status and that no source text is embedded.

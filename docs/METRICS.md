@@ -88,3 +88,10 @@ When `WORK.json` remains `INVALID` **solely** because the scanner found duplicat
 - Reference metadata is `PARTIAL` with no coverage percentage while its parent work index is invalid. Dependencies are also `PARTIAL`, with repeated edges deduplicated in metrics; raw duplicates remain in WORK.json findings.
 - Any other structural error, missing status, malformed or duplicate ID, missing contracts, unknown schema, or inconsistent counts continues to produce `UNKNOWN` without a computed completion percentage.
 - This rule does not edit the scanned project, supply missing records, or downgrade canonical ADP validation. All examples in tests are synthetic.
+
+## Static context footprint (static-context-footprint-v1)
+- Input: metadata only for fixed root/copied/submodule ADP, AGENTS, STATUS, CONTINUITY, PRODUCT, ARCHITECTURE, QUALITY, active contract and up to 64 portable filenames in .helpers/; no document bodies opened for this metric.
+- Unit: observed logical file length in bytes, not disk allocation, words, tokens or actual prompt cost. Per-file size only; no total conflating alternative Core copies or optional inputs. Unknown size stays null. Missing optional files are not findings.
+- Size-limit flag: true only if known metadata length exceeds the existing 128 KiB source-reader bound. This is a scan capability limit, not a normative size target or proof the document is a diary. Metadata and actual bounded reads can differ due to concurrent changes.
+- Helper candidates: portable filenames only; directory scan bounded at 64 entries, with PARTIAL and an omitted/unrecognized lower bound, no exact total asserted when incomplete. No metadata parsing, route reconciliation, compatibility or source provenance assessment yet.
+- JSON and text/HTML present observed size and state; actual prompt usage and conformance NOT_ASSESSED. No network, runtime instrumentation, mandatory records or mutation. Use for human review, never automatic deletion.

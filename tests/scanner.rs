@@ -25,7 +25,12 @@ fn scan(name: &str) -> Value {
 #[test]
 fn current_version_reads_structured_work_without_claiming_conformance() {
     let report = scan("current");
-    assert_eq!(report["schema_version"], "0.5.1");
+    assert_eq!(report["schema_version"], "0.6.0");
+    assert_eq!(
+        report["context_footprint"]["actual_prompt_usage"],
+        "NOT_ASSESSED"
+    );
+    assert_eq!(report["context_footprint"]["conformance"], "NOT_ASSESSED");
     assert_eq!(report["work_index"]["status"], "STRUCTURALLY_VALID");
     assert_eq!(report["compatibility"]["protocol"]["value"], "2.7.1");
     assert_eq!(report["compatibility"]["format"], "READABLE");
@@ -69,6 +74,8 @@ fn cli_and_html_share_recorded_metric_provenance_without_claiming_verification()
     assert!(page.contains("Declared completion"));
     assert!(page.contains("100%"));
     assert!(page.contains("Dependency visibility"));
+    assert!(page.contains("Static context footprint"));
+    assert!(page.contains("Actual prompt / token usage"));
     assert!(page.contains("No compatible saved snapshots"));
     assert!(page.contains("NOT_ASSESSED"));
     assert!(page.contains("connect-src 'none'"));
