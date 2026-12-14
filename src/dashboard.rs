@@ -675,10 +675,7 @@ fn show_helper_candidates(report: &Value) -> String {
     ));
     let mut candidates = 0;
     if let Some(rows) = footprint["documents"].as_array() {
-        for row in rows
-            .iter()
-            .filter(|row| row["role"] == "HELPER_CANDIDATE")
-        {
+        for row in rows.iter().filter(|row| row["role"] == "HELPER_CANDIDATE") {
             candidates += 1;
             let path = at(row, "/path", "Unknown path");
             let state = at(row, "/state", "UNKNOWN");
@@ -690,7 +687,10 @@ fn show_helper_candidates(report: &Value) -> String {
         }
     }
     output.push_str(&keyval("Candidate rows observed", &candidates.to_string()));
-    output.push_str(&keyval("Registration / metadata / compatibility", "NOT_ASSESSED"));
+    output.push_str(&keyval(
+        "Registration / metadata / compatibility",
+        "NOT_ASSESSED",
+    ));
     output.push_str(&keyval("Official catalogue / updates", "NOT_ASSESSED"));
     output
 }
@@ -777,7 +777,10 @@ pub fn render(report: &Value) -> String {
         .replace("<!--__COMPATIBILITY__-->", &show_compatibility(report))
         .replace("<!--__RECORDS__-->", &show_records(report))
         .replace("<!--__SCAN_SCOPE__-->", &show_scope(report))
-        .replace("<!--__HELPER_CANDIDATES__-->", &show_helper_candidates(report))
+        .replace(
+            "<!--__HELPER_CANDIDATES__-->",
+            &show_helper_candidates(report),
+        )
         .replace(
             "<!--__CONTEXT_FOOTPRINT__-->",
             &show_context_footprint(report),
