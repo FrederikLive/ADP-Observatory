@@ -450,11 +450,7 @@ pub fn inspect_footprint(root: &Path, active_contract: Option<&str>) -> ContextF
     if let Ok(ref reader) = reader {
         match reader.helper_candidates() {
             Ok((helpers, omitted)) => {
-                result.helper_directory_state = if omitted == 0 {
-                    "COMPLETE"
-                } else {
-                    "PARTIAL"
-                };
+                result.helper_directory_state = if omitted == 0 { "COMPLETE" } else { "PARTIAL" };
                 result.omitted_or_unrecognized_helper_entries = omitted;
                 paths.extend(helpers.into_iter().map(|path| (path, "HELPER_CANDIDATE")));
             }

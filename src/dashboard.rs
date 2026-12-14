@@ -743,7 +743,10 @@ pub fn render(report: &Value) -> String {
         .replace("<!--__COMPATIBILITY__-->", &show_compatibility(report))
         .replace("<!--__RECORDS__-->", &show_records(report))
         .replace("<!--__SCAN_SCOPE__-->", &show_scope(report))
-        .replace("<!--__CONTEXT_FOOTPRINT__-->", &show_context_footprint(report))
+        .replace(
+            "<!--__CONTEXT_FOOTPRINT__-->",
+            &show_context_footprint(report),
+        )
 }
 
 #[cfg(test)]
