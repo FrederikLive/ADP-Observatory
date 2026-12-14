@@ -23,6 +23,7 @@ struct Report {
     scan_scope: discovery::ScanScope,
     source_inspection: source_reader::SourceInspection,
     context_footprint: source_reader::ContextFootprint,
+    guidance_fingerprints: source_reader::GuidanceFingerprints,
     adp_markers: Vec<String>,
     work_index: work::WorkInspection,
     metrics: metrics::Metrics,
@@ -65,6 +66,7 @@ fn run() -> Result<(), String> {
             .and_then(|contract| contract.contract_file.clone())
     });
     let context_footprint = source_reader::inspect_footprint(&root, active_file.as_deref());
+    let guidance_fingerprints = source_reader::inspect_guidance_fingerprints(&root, &context_footprint);
     let source_inspection = source_reader::inspect(
         &root,
         active_file.into_iter().chain(
@@ -88,6 +90,7 @@ fn run() -> Result<(), String> {
         scan_scope: discovery.scope,
         source_inspection,
         context_footprint,
+        guidance_fingerprints,
         adp_markers: discovery.markers,
         work_index,
         metrics,
@@ -99,6 +102,7 @@ fn run() -> Result<(), String> {
             "No project scripts or commands are executed.".into(),
             "Historical snapshots and complete verification metrics are not implemented.".into(),
             "Static context sizes are metadata observations, not actual prompt usage, token estimates or Helper installation verification.".into(),
+            "Guidance fingerprints are bounded local byte hashes only; no approved baseline or provenance comparison is assessed.".into(),
         ],
     };
     let auto_open = matches!(&request.mode, cli::Mode::Dashboard { open: true });
@@ -170,6 +174,15 @@ fn print_text(report: &Report) {
         report.source_inspection.bytes_read,
         report.source_inspection.status
     );
+    println!("Guidance fingerprints (local bytes; source comparison NOT_ASSESSED):");
+    for row in &report.guidance_fingerprints.documents {
+        println!(
+            "  - {:?}: {} ({})",
+            row.path,
+            row.sha256.as_deref().unwrap_or("digest unknown"),
+            row.state
+        );
+    }
     println!("Static context footprint (file metadata; actual prompt usage NOT_ASSESSED):");
     for row in &report.context_footprint.documents {
         let size = row

@@ -112,6 +112,28 @@ impl Reader {
     }
 
     fn read_markdown(&mut self, path: &str) -> Result<SourceSnapshot, ReadFailure> {
+        let bytes = self.read_bytes(path, MAX_DOCUMENT_BYTES, MAX_TOTAL_BYTES)?;
+        let digest = format!("{:x}", Sha256::digest(&bytes));
+        let text = String::from_utf8(bytes).map_err(|_| ReadFailure::InvalidUtf8)?;
+        let line_count = text.lines().count();
+        if line_count > MAX_LINES || text.lines().any(|line| line.len() > MAX_LINE_BYTES) {
+            return Err(ReadFailure::LongLine);
+        }
+        let headings = parse_headings(&text);
+        Ok(SourceSnapshot {
+            text,
+            headings,
+            digest,
+            line_count,
+        })
+    }
+
+    fn read_bytes(
+        &mut self,
+        path: &str,
+        per_file_limit: usize,
+        total_limit: usize,
+    ) -> Result<Vec<u8>, ReadFailure> {
         let parts = validate_path(path)?;
         if !path.to_ascii_lowercase().ends_with(".md") {
             return Err(ReadFailure::Unsupported);
@@ -139,7 +161,7 @@ impl Reader {
         if !entry.is_file() {
             return Err(ReadFailure::NotFile);
         }
-        if entry.len() > MAX_DOCUMENT_BYTES as u64 {
+        if entry.len() > per_file_limit as u64 {
             return Err(ReadFailure::TooLarge);
         }
 
@@ -152,41 +174,29 @@ impl Reader {
         if !opened.is_file() || opened.file_type().is_symlink() {
             return Err(ReadFailure::Unsafe);
         }
-        if opened.len() > MAX_DOCUMENT_BYTES as u64 {
+        if opened.len() > per_file_limit as u64 {
             return Err(ReadFailure::TooLarge);
         }
-        let remaining = MAX_TOTAL_BYTES.saturating_sub(self.bytes_read);
+        let remaining = total_limit.saturating_sub(self.bytes_read);
         if opened.len() > remaining as u64 {
             return Err(ReadFailure::BudgetLimited);
         }
 
         // Read one extra byte, detecting growth during the read. Never trust
         // metadata alone and never allocate based on untrusted file lengths.
-        let allowed = remaining.min(MAX_DOCUMENT_BYTES);
+        let allowed = remaining.min(per_file_limit);
         let mut bytes = Vec::new();
         file.take((allowed + 1) as u64)
             .read_to_end(&mut bytes)
             .map_err(map_io)?;
         self.bytes_read += bytes.len().min(remaining);
-        if bytes.len() > MAX_DOCUMENT_BYTES {
+        if bytes.len() > per_file_limit {
             return Err(ReadFailure::TooLarge);
         }
         if bytes.len() > remaining {
             return Err(ReadFailure::BudgetLimited);
         }
-        let digest = format!("{:x}", Sha256::digest(&bytes));
-        let text = String::from_utf8(bytes).map_err(|_| ReadFailure::InvalidUtf8)?;
-        let line_count = text.lines().count();
-        if line_count > MAX_LINES || text.lines().any(|line| line.len() > MAX_LINE_BYTES) {
-            return Err(ReadFailure::LongLine);
-        }
-        let headings = parse_headings(&text);
-        Ok(SourceSnapshot {
-            text,
-            headings,
-            digest,
-            line_count,
-        })
+        Ok(bytes)
     }
 }
 
@@ -479,6 +489,76 @@ pub fn inspect_footprint(root: &Path, active_contract: Option<&str>) -> ContextF
     result
 }
 
+/// Local byte fingerprints, not authenticated source comparisons. This has a
+/// separate read budget; the static footprint remains metadata-only.
+const FINGERPRINT_FILE_LIMIT: usize = 256 * 1024;
+const FINGERPRINT_TOTAL_LIMIT: usize = 4 * 1024 * 1024;
+
+#[derive(Serialize)]
+pub struct GuidanceFingerprints {
+    pub rule_version: &'static str,
+    pub documents: Vec<GuidanceFingerprint>,
+    pub per_file_byte_limit: usize,
+    pub total_byte_limit: usize,
+    pub bytes_read: usize,
+    pub source_comparison: &'static str,
+}
+
+#[derive(Serialize)]
+pub struct GuidanceFingerprint {
+    pub path: String,
+    pub state: &'static str,
+    pub bytes: Option<usize>,
+    pub sha256: Option<String>,
+}
+
+/// Reuse the footprint's bounded candidate set; do not discover arbitrary
+/// files or follow links. Hash only Core copies and Helper candidates.
+pub fn inspect_guidance_fingerprints(
+    root: &Path,
+    footprint: &ContextFootprint,
+) -> GuidanceFingerprints {
+    let mut result = GuidanceFingerprints {
+        rule_version: "guidance-fingerprint-v1",
+        documents: Vec::new(),
+        per_file_byte_limit: FINGERPRINT_FILE_LIMIT,
+        total_byte_limit: FINGERPRINT_TOTAL_LIMIT,
+        bytes_read: 0,
+        source_comparison: "NOT_ASSESSED",
+    };
+    let mut reader = Reader::new(root);
+    for row in footprint.documents.iter().filter(|row| {
+        matches!(row.role, "CORE_FULL" | "CORE_COMPACT" | "HELPER_CANDIDATE")
+    }) {
+        let observed = match &mut reader {
+            Ok(reader) => reader.read_bytes(
+                &row.path,
+                FINGERPRINT_FILE_LIMIT,
+                FINGERPRINT_TOTAL_LIMIT,
+            ),
+            Err(_) => Err(ReadFailure::Unreadable),
+        };
+        let (state, bytes, sha256) = match observed {
+            Ok(bytes) => (
+                "HASHED",
+                Some(bytes.len()),
+                Some(format!("{:x}", Sha256::digest(&bytes))),
+            ),
+            Err(failure) => (failure.state(), None, None),
+        };
+        result.documents.push(GuidanceFingerprint {
+            path: row.path.clone(),
+            state,
+            bytes,
+            sha256,
+        });
+    }
+    if let Ok(reader) = reader {
+        result.bytes_read = reader.bytes_read;
+    }
+    result
+}
+
 /// Read only named, in-root documents (bounded by count and aggregate bytes).
 /// Do not serialize document contents: opt-in source export is a later feature.
 pub fn inspect(root: &Path, contract_paths: impl Iterator<Item = String>) -> SourceInspection {
@@ -580,6 +660,56 @@ mod tests {
         fs::create_dir_all(root.join("docs/work")).unwrap();
         test(&root);
         fs::remove_dir_all(root).unwrap();
+    }
+
+    #[test]
+    fn fingerprints_hash_exact_bytes_without_source_claims() {
+        with_project(|root| {
+            let path = root.join("ADP.md");
+            let mut original = vec![b'x'; MAX_DOCUMENT_BYTES + 1];
+            original[0] = b'\r';
+            fs::write(&path, &original).unwrap();
+            fs::write(
+                root.join("ADP.min.md"),
+                vec![b'x'; FINGERPRINT_FILE_LIMIT + 1],
+            )
+            .unwrap();
+            let footprint = inspect_footprint(root, None);
+            let report = inspect_guidance_fingerprints(root, &footprint);
+            let row = report.documents.iter().find(|row| row.path == "ADP.md").unwrap();
+            assert_eq!(row.state, "HASHED");
+            assert_eq!(row.bytes, Some(original.len()));
+            assert_eq!(
+                row.sha256,
+                Some(format!("{:x}", Sha256::digest(&original)))
+            );
+            assert_eq!(report.source_comparison, "NOT_ASSESSED");
+            let oversized = report.documents.iter().find(|row| row.path == "ADP.min.md").unwrap();
+            assert_eq!(oversized.state, "TOO_LARGE");
+            assert!(oversized.sha256.is_none());
+            original[0] = b'\n';
+            fs::write(&path, &original).unwrap();
+            let changed = inspect_guidance_fingerprints(root, &footprint);
+            assert_ne!(
+                row.sha256,
+                changed.documents.iter().find(|row| row.path == "ADP.md").unwrap().sha256
+            );
+            assert_eq!(fs::read(path).unwrap(), original);
+        });
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn fingerprints_refuse_symlinked_core() {
+        with_project(|root| {
+            use std::os::unix::fs::symlink;
+            fs::write(root.join("other.md"), b"outside candidate").unwrap();
+            symlink(root.join("other.md"), root.join("ADP.md")).unwrap();
+            let report = inspect_guidance_fingerprints(root, &inspect_footprint(root, None));
+            let row = report.documents.iter().find(|row| row.path == "ADP.md").unwrap();
+            assert_eq!(row.state, "UNSAFE");
+            assert!(row.sha256.is_none());
+        });
     }
 
     #[test]

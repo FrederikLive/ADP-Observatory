@@ -5,6 +5,7 @@ All notable changes to ADP-Observatory will be documented here.
 ## [Unreleased]
 
 ### 0.6.0 candidate — static context footprint
+- Add separately bounded local Core/Helper SHA-256 fingerprints for future provenance comparison; no source authentication, baseline fetch or drift verdict. Preserve offline security regression check.
 - Add a dedicated read-only Helpers panel, observed candidate rows and 15 ADP Helper Actions plus context review; copyable text with manual fallback, no dashboard execution or network requests.
 - Add metadata-only fixed context document sizes and bounded project-local Helper filename candidates to JSON, text and offline dashboard. Oversized files remain measurable without reading their content; unknown sizes stay null. No token, usage, compatibility or conformance claims.
 - Advance development schema/Cargo/VERSION to 0.6.0; older reports without the optional context_footprint field remain renderable. No released binary, tag or new required project metadata.

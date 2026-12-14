@@ -695,6 +695,22 @@ fn show_helper_candidates(report: &Value) -> String {
     output
 }
 
+fn show_guidance_fingerprints(report: &Value) -> String {
+    let Some(fingerprints) = report.get("guidance_fingerprints") else {
+        return keyval("Guidance fingerprints", "NOT_ASSESSED");
+    };
+    let mut output = keyval("Approved source comparison", "NOT_ASSESSED");
+    if let Some(rows) = fingerprints["documents"].as_array() {
+        for row in rows {
+            let path = at(row, "/path", "Unknown path");
+            let state = at(row, "/state", "UNKNOWN");
+            let hash = at(row, "/sha256", "Digest unknown");
+            output.push_str(&keyval(path, &format!("{state} · {hash}")));
+        }
+    }
+    output
+}
+
 fn show_context_footprint(report: &Value) -> String {
     let Some(footprint) = report.get("context_footprint") else {
         return keyval("Static context footprint", "NOT_ASSESSED");
@@ -777,6 +793,10 @@ pub fn render(report: &Value) -> String {
         .replace("<!--__COMPATIBILITY__-->", &show_compatibility(report))
         .replace("<!--__RECORDS__-->", &show_records(report))
         .replace("<!--__SCAN_SCOPE__-->", &show_scope(report))
+        .replace(
+            "<!--__GUIDANCE_FINGERPRINTS__-->",
+            &show_guidance_fingerprints(report),
+        )
         .replace(
             "<!--__HELPER_CANDIDATES__-->",
             &show_helper_candidates(report),

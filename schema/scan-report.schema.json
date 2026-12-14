@@ -963,6 +963,83 @@
         }
       },
       "additionalProperties": false
+    },
+    "guidance_fingerprints": {
+      "type": "object",
+      "required": [
+        "rule_version",
+        "documents",
+        "per_file_byte_limit",
+        "total_byte_limit",
+        "bytes_read",
+        "source_comparison"
+      ],
+      "properties": {
+        "rule_version": {
+          "const": "guidance-fingerprint-v1"
+        },
+        "documents": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "path",
+              "state",
+              "bytes",
+              "sha256"
+            ],
+            "properties": {
+              "path": {
+                "type": "string"
+              },
+              "state": {
+                "enum": [
+                  "HASHED",
+                  "MISSING",
+                  "UNSAFE",
+                  "NOT_FILE",
+                  "TOO_LARGE",
+                  "LIMITED",
+                  "UNREADABLE",
+                  "INVALID_PATH",
+                  "UNSUPPORTED"
+                ]
+              },
+              "bytes": {
+                "type": [
+                  "integer",
+                  "null"
+                ],
+                "minimum": 0
+              },
+              "sha256": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "pattern": "^[0-9a-f]{64}$"
+              }
+            },
+            "additionalProperties": false
+          }
+        },
+        "per_file_byte_limit": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "total_byte_limit": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "bytes_read": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "source_comparison": {
+          "const": "NOT_ASSESSED"
+        }
+      },
+      "additionalProperties": false
     }
   },
   "additionalProperties": false

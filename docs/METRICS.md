@@ -99,3 +99,6 @@ When `WORK.json` remains `INVALID` **solely** because the scanner found duplicat
 Implementation/acceptance: [context footprint contract](work/WORK-CONTEXT-001.md).
 
 The Helpers dashboard presents candidate rows from static-context-footprint-v1 plus fixed copyable ADP Actions. No new metric, automatic catalogue fetch or implied installation status. Registration, provenance, compatibility and actual prompt usage remain unassessed.
+
+## Guidance fingerprint (guidance-fingerprint-v1)
+Separate from the metadata-only footprint. Hash local bytes of the fixed Core copies and bounded Helper candidate paths only, using the existing capability-relative no-follow bounded reader (256 KiB/file, 4 MiB total, one extra byte for growth detection). No source body included; no arbitrary paths, command execution, uploads or network. SHA-256 and actual bytes read only when complete; missing/unsafe/oversized/limited values null. Metadata and hashes are observations at different instants, not an atomic snapshot. Source comparison NOT_ASSESSED; no digest alone establishes approved origin, modification, installation or activation. Optional JSON field supports older reports. Full ADP now exceeds the Markdown parsing limit; this separate hash-only read does not raise the source-text parsing limit.

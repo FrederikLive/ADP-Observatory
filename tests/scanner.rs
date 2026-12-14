@@ -81,6 +81,9 @@ fn cli_and_html_share_recorded_metric_provenance_without_claiming_verification()
     assert!(page.contains("Uninstall ICP"));
     assert!(page.contains("Copy request: Show installed Helpers"));
     assert!(page.contains("Official catalogue / updates"));
+    assert!(page.contains("Local guidance fingerprints"));
+    assert!(page.contains("Approved source comparison"));
+    assert!(!page.contains("<!--__GUIDANCE_FINGERPRINTS__-->"));
     assert!(page.contains("Automatic copy unavailable"));
     assert!(!page.contains("<!--__HELPER_CANDIDATES__-->"));
     assert!(page.contains("No compatible saved snapshots"));
