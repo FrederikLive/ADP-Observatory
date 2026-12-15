@@ -661,6 +661,94 @@ fn show_scope(report: &Value) -> String {
     output
 }
 
+fn show_helper_candidates(report: &Value) -> String {
+    let Some(footprint) = report.get("context_footprint") else {
+        return keyval("Helper candidate inventory", "NOT_ASSESSED");
+    };
+    let mut output = keyval(
+        "Directory observation",
+        at(footprint, "/helper_directory_state", "UNKNOWN"),
+    );
+    output.push_str(&keyval(
+        "Omitted / unrecognized entries (lower bound)",
+        &count(&footprint["omitted_or_unrecognized_helper_entries"]),
+    ));
+    let mut candidates = 0;
+    if let Some(rows) = footprint["documents"].as_array() {
+        for row in rows.iter().filter(|row| row["role"] == "HELPER_CANDIDATE") {
+            candidates += 1;
+            let path = at(row, "/path", "Unknown path");
+            let state = at(row, "/state", "UNKNOWN");
+            let observed = match row["observed_size_bytes"].as_u64() {
+                Some(bytes) => format!("{state} · {bytes} bytes"),
+                None => format!("{state} · size unknown"),
+            };
+            output.push_str(&keyval(path, &observed));
+        }
+    }
+    output.push_str(&keyval("Candidate rows observed", &candidates.to_string()));
+    output.push_str(&keyval(
+        "Registration / metadata / compatibility",
+        "NOT_ASSESSED",
+    ));
+    output.push_str(&keyval("Official catalogue / updates", "NOT_ASSESSED"));
+    output
+}
+
+fn show_guidance_fingerprints(report: &Value) -> String {
+    let Some(fingerprints) = report.get("guidance_fingerprints") else {
+        return keyval("Guidance fingerprints", "NOT_ASSESSED");
+    };
+    let mut output = keyval("Approved source comparison", "NOT_ASSESSED");
+    if let Some(rows) = fingerprints["documents"].as_array() {
+        for row in rows {
+            let path = at(row, "/path", "Unknown path");
+            let state = at(row, "/state", "UNKNOWN");
+            let hash = at(row, "/sha256", "Digest unknown");
+            output.push_str(&keyval(path, &format!("{state} · {hash}")));
+        }
+    }
+    output
+}
+
+fn show_context_footprint(report: &Value) -> String {
+    let Some(footprint) = report.get("context_footprint") else {
+        return keyval("Static context footprint", "NOT_ASSESSED");
+    };
+    let mut output = keyval(
+        "Helper candidate directory",
+        at(footprint, "/helper_directory_state", "UNKNOWN"),
+    );
+    output.push_str(&keyval(
+        "Unrecognized / omitted Helper entries (lower bound)",
+        &count(&footprint["omitted_or_unrecognized_helper_entries"]),
+    ));
+    if let Some(rows) = footprint["documents"].as_array() {
+        for row in rows {
+            let path = at(row, "/path", "Unknown path");
+            let state = at(row, "/state", "UNKNOWN");
+            let value = match row["observed_size_bytes"].as_u64() {
+                Some(bytes) => {
+                    let suffix = if row["exceeds_source_read_limit"] == true {
+                        "; exceeds bounded Markdown read limit"
+                    } else {
+                        ""
+                    };
+                    format!("{bytes} bytes ({state}{suffix})")
+                }
+                None => format!("Size unknown ({state})"),
+            };
+            output.push_str(&keyval(path, &value));
+        }
+    }
+    output.push_str(&keyval("Actual prompt / token usage", "NOT_ASSESSED"));
+    output.push_str(&keyval(
+        "Helper registration, compatibility and compliance",
+        "NOT_ASSESSED",
+    ));
+    output
+}
+
 /// A completely self-contained HTML report. Untrusted project data is escaped
 /// as text; no project value is ever interpolated into CSS or executable JS.
 pub fn render(report: &Value) -> String {
@@ -705,6 +793,18 @@ pub fn render(report: &Value) -> String {
         .replace("<!--__COMPATIBILITY__-->", &show_compatibility(report))
         .replace("<!--__RECORDS__-->", &show_records(report))
         .replace("<!--__SCAN_SCOPE__-->", &show_scope(report))
+        .replace(
+            "<!--__GUIDANCE_FINGERPRINTS__-->",
+            &show_guidance_fingerprints(report),
+        )
+        .replace(
+            "<!--__HELPER_CANDIDATES__-->",
+            &show_helper_candidates(report),
+        )
+        .replace(
+            "<!--__CONTEXT_FOOTPRINT__-->",
+            &show_context_footprint(report),
+        )
 }
 
 #[cfg(test)]

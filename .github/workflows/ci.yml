@@ -68,6 +68,20 @@ jobs:
           assert "ADP Actions" in html and "Check ADP for updates" in html,html[:500]
           assert "Conformance is not assessed" in html
           PY
+      - name: Check out frozen ADP 2.9 candidate (fixture only)
+        uses: actions/checkout@v4
+        with:
+          repository: FrederikLive/ADP
+          ref: 1a65ea570e0470907a1475a90c8eea775d3d94d0
+          path: upstream-adp-29-fixture
+          persist-credentials: false
+      - name: Test exact 2.9 candidate full and compact consumer layouts
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git -C upstream-adp-29-fixture rev-parse HEAD)" = "1a65ea570e0470907a1475a90c8eea775d3d94d0"
+          python3 tests/verify_adp29_fixture.py upstream-adp-29-fixture target/release/adp-observatory
+          test -z "$(git -C upstream-adp-29-fixture status --porcelain --untracked-files=all)"
       - name: Test current Observatory project records remain parseable
         shell: bash
         run: |

@@ -866,6 +866,180 @@
         }
       },
       "additionalProperties": false
+    },
+    "context_footprint": {
+      "type": "object",
+      "required": [
+        "rule_version",
+        "documents",
+        "helper_directory_state",
+        "helper_entry_limit",
+        "omitted_or_unrecognized_helper_entries",
+        "actual_prompt_usage",
+        "conformance"
+      ],
+      "properties": {
+        "rule_version": {
+          "const": "static-context-footprint-v1"
+        },
+        "documents": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "path",
+              "role",
+              "state",
+              "observed_size_bytes",
+              "exceeds_source_read_limit"
+            ],
+            "properties": {
+              "path": {
+                "type": "string"
+              },
+              "role": {
+                "enum": [
+                  "ROUTER",
+                  "CORE_FULL",
+                  "CORE_COMPACT",
+                  "STATUS",
+                  "CONTINUITY",
+                  "CANONICAL",
+                  "ACTIVE_CONTRACT",
+                  "HELPER_CANDIDATE"
+                ]
+              },
+              "state": {
+                "enum": [
+                  "PRESENT",
+                  "MISSING",
+                  "UNSAFE",
+                  "NOT_FILE",
+                  "UNREADABLE",
+                  "INVALID_PATH",
+                  "UNSUPPORTED"
+                ]
+              },
+              "observed_size_bytes": {
+                "type": [
+                  "integer",
+                  "null"
+                ],
+                "minimum": 0
+              },
+              "exceeds_source_read_limit": {
+                "type": [
+                  "boolean",
+                  "null"
+                ]
+              }
+            },
+            "additionalProperties": false
+          }
+        },
+        "helper_directory_state": {
+          "enum": [
+            "COMPLETE",
+            "PARTIAL",
+            "MISSING",
+            "UNSAFE",
+            "NOT_FILE",
+            "UNREADABLE"
+          ]
+        },
+        "helper_entry_limit": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "omitted_or_unrecognized_helper_entries": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "actual_prompt_usage": {
+          "const": "NOT_ASSESSED"
+        },
+        "conformance": {
+          "const": "NOT_ASSESSED"
+        }
+      },
+      "additionalProperties": false
+    },
+    "guidance_fingerprints": {
+      "type": "object",
+      "required": [
+        "rule_version",
+        "documents",
+        "per_file_byte_limit",
+        "total_byte_limit",
+        "bytes_read",
+        "source_comparison"
+      ],
+      "properties": {
+        "rule_version": {
+          "const": "guidance-fingerprint-v1"
+        },
+        "documents": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "path",
+              "state",
+              "bytes",
+              "sha256"
+            ],
+            "properties": {
+              "path": {
+                "type": "string"
+              },
+              "state": {
+                "enum": [
+                  "HASHED",
+                  "MISSING",
+                  "UNSAFE",
+                  "NOT_FILE",
+                  "TOO_LARGE",
+                  "LIMITED",
+                  "UNREADABLE",
+                  "INVALID_PATH",
+                  "UNSUPPORTED"
+                ]
+              },
+              "bytes": {
+                "type": [
+                  "integer",
+                  "null"
+                ],
+                "minimum": 0
+              },
+              "sha256": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "pattern": "^[0-9a-f]{64}$"
+              }
+            },
+            "additionalProperties": false
+          }
+        },
+        "per_file_byte_limit": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "total_byte_limit": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "bytes_read": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "source_comparison": {
+          "const": "NOT_ASSESSED"
+        }
+      },
+      "additionalProperties": false
     }
   },
   "additionalProperties": false

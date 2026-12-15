@@ -22,6 +22,7 @@
       <a class="nav-link" href="#dependencies">⤳ <span>Dependencies</span></a>
       <a class="nav-link" href="#contracts">☷ <span>Contract Explorer</span></a>
       <a class="nav-link" href="#findings">◇ <span>Findings</span></a>
+      <a class="nav-link" href="#helpers">◇ <span>Helpers</span></a>
       <a class="nav-link" href="#scope">⚙ <span>Scope &amp; trust</span></a>
     </nav>
     <div class="side-foot"><strong>Read-only snapshot</strong><p>This standalone report cannot edit, test, or publish a project. All data stays local.</p><span>Offline · No upload</span></div>
@@ -93,13 +94,54 @@
               <div class="list-row"><span class="row-title">Why did we make this decision?</span><p class="row-desc">Find documented decision rationale, or acknowledge missing history.</p></div>
               <div class="list-row"><span class="row-title">Check documentation consistency</span><p class="row-desc">Compare source, documents and verification without automatic edits.</p></div>
               <div class="list-row"><span class="row-title">What changed since the last milestone?</span><p class="row-desc">Request a source-backed comparison if a baseline exists.</p></div>
+              <div class="list-row"><span class="row-title"><a href="#helpers">Show installed or available Helpers</a></span><p class="row-desc">Inspect the local inventory or copy a request for your coding agent.</p></div>
               <div class="list-row"><span class="row-title">Check ADP for updates</span><p class="row-desc">Read-only protocol comparison; updating requires a separate request.</p></div>
             </div>
+          </section>
+          <section class="panel" id="helpers" aria-labelledby="helpers-title">
+            <p class="eyebrow">OPTIONAL · READ-ONLY SNAPSHOT</p><h2 id="helpers-title">ADP Helpers</h2>
+            <p class="section-help">Observed candidate files, not confirmed installed or activated guidance. Registration, metadata, source provenance and compatibility are not assessed by this view. The remote catalogue is not fetched.</p>
+            <div class="keyvalues"><!--__HELPER_CANDIDATES__--></div>
+            <details class="helper-action-group"><summary>Local guidance fingerprints</summary><p class="section-help">SHA-256 of observed local bytes, not proof of authenticity, source equality or modification. No approved reference is fetched. Limits and unreadable files remain visible.</p><div class="keyvalues"><!--__GUIDANCE_FINGERPRINTS__--></div></details>
+            <h3>Helper Actions</h3>
+            <p class="section-help">Copy a request to your coding agent. These are examples: choose the actual Helper ID or name before sending. Copying does not install, uninstall, update or run anything. The agent must verify scope and authority.</p>
+            <p class="section-help" id="helper-copy-status" role="status" aria-live="polite">Requests can also be selected and copied manually.</p>
+            <details class="helper-action-group" open><summary>Inspect and discover</summary>
+              <div class="item-list">
+                <div class="list-row helper-action"><div class="helper-action-head"><code class="helper-request">Show installed Helpers</code><button type="button" class="copy-request" aria-label="Copy request: Show installed Helpers">Copy</button></div><p class="row-desc">Inspect local files and routes.</p></div>
+                <div class="list-row helper-action"><div class="helper-action-head"><code class="helper-request">Show available Helpers</code><button type="button" class="copy-request" aria-label="Copy request: Show available Helpers">Copy</button></div><p class="row-desc">Discover the approved catalogue.</p></div>
+                <div class="list-row helper-action"><div class="helper-action-head"><code class="helper-request">Show all Helpers</code><button type="button" class="copy-request" aria-label="Copy request: Show all Helpers">Copy</button></div><p class="row-desc">Compare installed and available guidance.</p></div>
+                <div class="list-row helper-action"><div class="helper-action-head"><code class="helper-request">Tell me about ICP</code><button type="button" class="copy-request" aria-label="Copy request: Tell me about ICP">Copy</button></div><p class="row-desc">Explain purpose and activation.</p></div>
+                <div class="list-row helper-action"><div class="helper-action-head"><code class="helper-request">Recommend Helpers</code><button type="button" class="copy-request" aria-label="Copy request: Recommend Helpers">Copy</button></div><p class="row-desc">Assess project fit.</p></div>
+                <div class="list-row helper-action"><div class="helper-action-head"><code class="helper-request">Check Helper updates</code><button type="button" class="copy-request" aria-label="Copy request: Check Helper updates">Copy</button></div><p class="row-desc">Compare versions without updating.</p></div>
+                <div class="list-row helper-action"><div class="helper-action-head"><code class="helper-request">Check Helper compatibility</code><button type="button" class="copy-request" aria-label="Copy request: Check Helper compatibility">Copy</button></div><p class="row-desc">Check declared Core ranges.</p></div>
+                <div class="list-row helper-action"><div class="helper-action-head"><code class="helper-request">Audit installed Helpers</code><button type="button" class="copy-request" aria-label="Copy request: Audit installed Helpers">Copy</button></div><p class="row-desc">Check independent health states without repair.</p></div>
+              </div>
+            </details>
+            <details class="helper-action-group"><summary>Manage guidance — explicit requests</summary>
+              <div class="item-list">
+                <div class="list-row helper-action"><div class="helper-action-head"><code class="helper-request">Install ICP</code><button type="button" class="copy-request" aria-label="Copy request: Install ICP">Copy</button></div><p class="row-desc">Example: replace ICP with the desired ID or name.</p></div>
+                <div class="list-row helper-action"><div class="helper-action-head"><code class="helper-request">Uninstall ICP</code><button type="button" class="copy-request" aria-label="Copy request: Uninstall ICP">Copy</button></div><p class="row-desc">Remove guidance and route, preserve project records.</p></div>
+                <div class="list-row helper-action"><div class="helper-action-head"><code class="helper-request">Update ICP</code><button type="button" class="copy-request" aria-label="Copy request: Update ICP">Copy</button></div><p class="row-desc">Update one identified Helper.</p></div>
+                <div class="list-row helper-action"><div class="helper-action-head"><code class="helper-request">Update all Helpers</code><button type="button" class="copy-request" aria-label="Copy request: Update all Helpers">Copy</button></div><p class="row-desc">Update eligible installed entries only.</p></div>
+                <div class="list-row helper-action"><div class="helper-action-head"><code class="helper-request">Reinstall ICP</code><button type="button" class="copy-request" aria-label="Copy request: Reinstall ICP">Copy</button></div><p class="row-desc">Restore approved guidance without losing edits.</p></div>
+                <div class="list-row helper-action"><div class="helper-action-head"><code class="helper-request">Create a custom Helper</code><button type="button" class="copy-request" aria-label="Copy request: Create a custom Helper">Copy</button></div><p class="row-desc">Specify your local guidance requirements.</p></div>
+              </div>
+            </details>
+            <details class="helper-action-group"><summary>Use guidance and review context</summary>
+              <div class="item-list">
+                <div class="list-row helper-action"><div class="helper-action-head"><code class="helper-request">Use ICP for this discussion</code><button type="button" class="copy-request" aria-label="Copy request: Use ICP for this discussion">Copy</button></div><p class="row-desc">Apply an installed Helper only when authorized.</p></div>
+                <div class="list-row helper-action"><div class="helper-action-head"><code class="helper-request">Analyse context footprint</code><button type="button" class="copy-request" aria-label="Copy request: Analyse context footprint">Copy</button></div><p class="row-desc">Review context size without automatic cleanup.</p></div>
+              </div>
+            </details>
           </section>
           <section class="panel" aria-labelledby="records-title"><p class="eyebrow">PROJECT MEMORY</p><h2 id="records-title">Available records</h2><div class="item-list"><!--__RECORDS__--></div></section>
           <section class="panel" id="scope" aria-labelledby="scan-title">
             <p class="eyebrow">TRANSPARENCY</p><h2 id="scan-title">Scan coverage</h2>
             <div class="keyvalues"><!--__SCAN_SCOPE__--></div>
+            <h3>Static context footprint</h3>
+            <p class="row-desc">Observed file metadata only. Large files may merit review; size is not a protocol violation or a measurement of loaded context. Helper filenames are candidates, not verified installations. Missing optional files are normal.</p>
+            <div class="keyvalues"><!--__CONTEXT_FOOTPRINT__--></div>
             <p class="section-help">Scan: <!--__SCAN_STATUS__--> · semantics: <!--__SEMANTIC_STATUS__-->. Exclusions and missing supported inputs remain visible.</p>
           </section>
         </aside>
