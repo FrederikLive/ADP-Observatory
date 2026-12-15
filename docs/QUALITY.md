@@ -110,3 +110,5 @@ release distribution. See [WINDOWS-PILOT.md](WINDOWS-PILOT.md).
 Static footprint fixtures cover oversized STATUS metadata without content reads, missing/invalid paths, bounded Helper candidates, symlink refusal and JSON/offline output. Do not infer loaded tokens or conformance from sizes. Older reports without the optional field must render without fabricated values.
 
 Helpers panel regression: static request strings, absent catalogue/registration claims, escaped candidate metadata, offline CSP and manual copy fallback. Browser clipboard availability varies, especially file://; verify keyboard/manual copy and no target mutation independently.
+
+Frozen 2.9 scanner calibration (2026-12-15): CI constructs full/compact consumer fixtures from exact upstream revision 1a65ea570e0470907a1475a90c8eea775d3d94d0 and compares observed hashes with Python SHA-256, preserves no-ledger and unassessed semantics, and verifies unchanged file contents and offline output. This does not enable WORK semantics for ADP 2.9 or certify agent behavior.

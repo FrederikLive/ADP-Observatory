@@ -1,7 +1,7 @@
 # Continuity
 
-## Current review checkpoint (2026-12-14)
-On `feat/static-context-footprint`, [WORK-CONTEXT-001](work/WORK-CONTEXT-001.md) implements metadata-only context sizes, bounded Helper candidate discovery a read-only Helpers view with copyable ADP Actions, and bounded local guidance fingerprints. Source comparison remains NOT_ASSESSED. Next exact action: inspect current branch diff and CI (format, Clippy, test, build and cross-platform), fix observed regressions, report actual evidence. No target project mutation or release; active scanner and distribution contracts remain open. Prior checkpoints below are historical, not current branch verification.
+## Current review checkpoint (2026-12-15)
+On `feat/static-context-footprint`, [WORK-CONTEXT-001](work/WORK-CONTEXT-001.md) implements metadata-only context sizes, bounded Helper candidate discovery, a read-only Helpers view with copyable ADP Actions, and bounded local guidance fingerprints. Source comparison remains NOT_ASSESSED. Previous implementation head ddb2a35565b0945208e963426f162f2b44c098fe passed PR CI 49403820353 on all three platforms; push macOS was cancelled. Next exact action: inspect new frozen ADP 2.9 fixture calibration CI, then begin bounded Helper metadata/route adapter and explicitly approved baseline comparison under the existing diagnostics plan. Do not equate synthetic consumer layout scans with independent agent bootstrap. No target project mutation or release; active scanner and distribution contracts remain open. Prior checkpoints below are historical, not current branch verification.
 
 ## Active objective
 Keep Observatory usable with real ADP projects, including optional ADP Actions and update guidance, without adding agent tokens, new required records, project writes or false conformance claims.
